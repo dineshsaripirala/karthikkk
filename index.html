@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro-Commerce Glass Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #0f172a; color: white; overflow-x: hidden; min-height: 100vh; }
+
+        /* MOVING BACKGROUND */
+        .bg-container {
+            position: fixed; top: 0; left: 0; width: 130%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=60&w=1200&auto=format&fm=webp');
+            background-size: cover; z-index: -1;
+            animation: moveBg 30s linear infinite alternate;
+        }
+        @keyframes moveBg { from { transform: translateX(0); } to { transform: translateX(-15%); } }
+
+        /* HEADER */
+        .user-header {
+            width: 100%; padding: 15px 40px; background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(15px); display: none; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: fixed; top: 0; z-index: 1000;
+        }
+
+        /* PAGE SYSTEMS */
+        .page { display: none; min-height: 100vh; width: 100%; padding: 20px; animation: fadeIn 0.4s ease; }
+        
+        /* State Classes */
+        .active-flex { display: flex !important; flex-direction: column; align-items: center; justify-content: center; }
+        .dashboard-active { display: block !important; padding-top: 100px; padding-left: 5%; padding-right: 5%; }
+
+        /* ERROR PAGE */
+        #errorPage {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #090e1a; z-index: 9999; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            text-align: center;
+        }
+
+        /* GLASS CARD */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 25px;
+            padding: 35px; width: 100%; max-width: 400px; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .input-group { margin-bottom: 15px; width: 100%; }
+        .input-group input, .input-group select {
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: white; outline: none;
+        }
+        option { background: #1e293b; color: white; }
+
+        .btn-main {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            background: linear-gradient(45deg, #3b82f6, #2563eb);
+            color: white; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .btn-main:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+        .link-text { font-size: 0.85rem; color: #60a5fa; cursor: pointer; text-decoration: none; display: block; margin-top: 10px; text-align: center; }
+
+        /* SOCIALS */
+        .social-btns { display: flex; justify-content: center; gap: 15px; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;}
+        .social-btns button { width: 45px; height: 45px; border-radius: 50%; border: none; color: white; cursor: pointer; font-size: 1.2rem; transition: 0.3s; }
+        .btn-google { background: #db4437; }
+        .btn-facebook { background: #4267B2; }
+        .btn-instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+
+        /* PRODUCT GRIDS */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 50px; }
+        .item-card { 
+            background: rgba(255,255,255,0.05); padding: 20px; border-radius: 20px; 
+            text-align: center; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s;
+            cursor: pointer;
+        }
+        .item-card:hover { border-color: #60a5fa; background: rgba(255,255,255,0.1); transform: translateY(-5px); }
+        .item-card img { width: 100%; height: 180px; object-fit: cover; border-radius: 15px; margin-bottom: 15px; background: #1e293b; }
+        .price { color: #60a5fa; font-weight: bold; font-size: 1.2rem; margin: 10px 0; }
+
+        .error-code { font-size: clamp(5rem, 15vw, 10rem); font-weight: 900; color: #ef4444; line-height: 1; margin-bottom: 10px; text-shadow: 0 0 30px rgba(239, 68, 68, 0.5); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="bg-container"></div>
+
+    <header class="user-header" id="mainHeader">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <button onclick="location.reload()" style="background: none; border: 1px solid #60a5fa; color: #60a5fa; padding: 5px 15px; border-radius: 20px; cursor: pointer; font-size: 0.8rem;"><i class="fa-solid fa-arrow-left"></i> Sign Out</button>
+            <div id="displayGreeting" style="font-weight: 600; color: #60a5fa;">Hello User</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span id="displayEmail" style="font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.3); padding: 4px 10px; border-radius: 15px; display: none; sm:inline"></span>
+            <button onclick="location.reload()" style="background: #ef4444; border: none; color: white; padding: 5px 12px; border-radius: 5px; cursor: pointer;">Logout</button>
+        </div>
+    </header>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="page active-flex">
+        <div class="glass-card">
+            <h2 style="text-align: center; margin-bottom: 20px;">PORTAL LOGIN</h2>
+            <div class="input-group">
+                <select id="loginRole">
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="customer">Customer</option>
+                    <option value="vendor">Vendor</option>
+                </select>
+            </div>
+            <div class="input-group"><input type="email" id="loginEmail" placeholder="Email Address" value="demo@store.com"></div>
+            <div class="input-group"><input type="password" id="loginPass" placeholder="Password" value="password123"></div>
+            
+            <span class="link-text" style="text-align: right;" onclick="showErrorPage()">Forgot Password?</span>
+            <button class="btn-main" onclick="handleAuth('login')">SIGN IN</button>
+            <span class="link-text" onclick="showPage('registerPage')">Create Account</span>
+
+            <div class="social-btns">
+                <button class="btn-google" onclick="showErrorPage()"><i class="fa-brands fa-google"></i></button>
+                <button class="btn-facebook" onclick="showErrorPage()"><i class="fa-brands fa-facebook-f"></i></button>
+                <button class="btn-instagram" onclick="showErrorPage()"><i class="fa-brands fa-instagram"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER PAGE -->
+    <div id="registerPage" class="page">
+        <div class="glass-card">
+            <button class="link-text" style="text-align: left; margin-bottom: 15px; margin-top: 0;" onclick="showPage('loginPage')"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h2 style="text-align: center; margin-bottom: 20px;">REGISTER</h2>
+            <div class="input-group"><input type="text" placeholder="Full Name"></div>
+            <div class="input-group"><input type="email" id="regEmail" placeholder="Email Address"></div>
+            <div class="input-group"><input type="password" id="regPass" placeholder="Password"></div>
+            <div class="input-group"><input type="password" placeholder="Confirm Password"></div>
+            <button class="btn-main" onclick="handleAuth('register')">REGISTER</button>
+        </div>
+    </div>
+
+    <!-- FULL SCREEN ERROR PAGE -->
+    <div id="errorPage">
+        <div class="error-code">404</div>
+        <h1 style="margin-bottom: 10px; color: white;">PAGE NOT FOUND</h1>
+        <p style="color: white; opacity: 0.7; margin-bottom: 30px; max-width: 400px; padding: 0 20px;">The requested resource is unavailable or access has been restricted by the administrator.</p>
+        <button class="btn-main" style="max-width: 250px;" onclick="location.reload()">Return to Login</button>
+    </div>
+
+    <!-- CUSTOMER DASHBOARD -->
+    <div id="customerPage" class="page">
+        <h2 style="margin-bottom: 30px;">Storefront <small style="font-size: 0.9rem; opacity: 0.5;">(Live Inventory)</small></h2>
+        <div class="grid">
+            <div class="item-card" onclick="showErrorPage()">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=60&w=400&auto=format&fm=webp">
+                <h3>Nike Air Max</h3>
+                <p class="price">$120</p>
+            </div>
+            <div class="item-card" onclick="showErrorPage()">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=60&w=400&auto=format&fm=webp">
+                <h3>Rolex Classic</h3>
+                <p class="price">$150</p>
+            </div>
+            <div class="item-card" onclick="showErrorPage()">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=60&w=400&auto=format&fm=webp">
+                <h3>Beats Wireless</h3>
+                <p class="price">$200</p>
+            </div>
+            <div class="item-card" onclick="showErrorPage()">
+                <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?q=60&w=400&auto=format&fm=webp">
+                <h3>Ray-Ban Shades</h3>
+                <p class="price">$40</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- VENDOR DASHBOARD -->
+    <div id="vendorPage" class="page">
+        <h2 style="margin-bottom: 30px;">Vendor Analytics <small style="font-size: 0.9rem; opacity: 0.5;">(Control Panel)</small></h2>
+        <div class="grid">
+            <div class="item-card" onclick="showErrorPage()">
+                <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?q=60&w=400&auto=format&fm=webp">
+                <h3>Revenue</h3>
+                <p class="price" style="color: #10b981;">$12,400</p>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Net Earnings</p>
+            </div>
+            <div class="item-card" onclick="showErrorPage()">
+                <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=60&w=400&auto=format&fm=webp">
+                <h3>Stock</h3>
+                <p class="price" style="color: white;">852 Units</p>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Warehouse Inventory</p>
+            </div>
+            <div class="item-card" onclick="showErrorPage()">
+                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=60&w=400&auto=format&fm=webp">
+                <h3>Traffic Sources</h3>
+                <p class="price" style="color: #60a5fa;">4.2k</p>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Visitor Analytics</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            // Hide everything first
+            document.querySelectorAll('.page').forEach(p => {
+                p.style.display = 'none';
+                p.classList.remove('active-flex', 'dashboard-active');
+            });
+            document.getElementById('errorPage').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'none';
+            
+            // Show requested page
+            const target = document.getElementById(pageId);
+            if(pageId === 'loginPage' || pageId === 'registerPage') {
+                target.classList.add('active-flex');
+            } else {
+                target.classList.add('dashboard-active');
+            }
+        }
+
+        function showErrorPage() {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.getElementById('mainHeader').style.display = 'none';
+            document.querySelector('.bg-container').style.display = 'none';
+            document.getElementById('errorPage').style.display = 'flex';
+        }
+
+        function handleAuth(type) {
+            let email, pass, role;
+
+            if(type === 'login') {
+                role = document.getElementById('loginRole').value;
+                email = document.getElementById('loginEmail').value;
+                pass = document.getElementById('loginPass').value;
+                if(!role || !email || !pass) {
+                    alert("Please select a role and enter credentials");
+                    return;
+                }
+            } else {
+                email = document.getElementById('regEmail').value;
+                pass = document.getElementById('regPass').value;
+                if(!email || !pass) {
+                    alert("Please fill registration fields");
+                    return;
+                }
+                role = 'customer'; 
+            }
+
+            // UI Updates
+            let name = email.split('@')[0];
+            document.getElementById('displayGreeting').innerText = "Hello, " + name.charAt(0).toUpperCase() + name.slice(1);
+            document.getElementById('displayEmail').innerText = email;
+            document.getElementById('displayEmail').style.display = 'block';
+
+            // Hide Auth Pages
+            document.querySelectorAll('.page').forEach(p => {
+                p.style.display = 'none';
+                p.classList.remove('active-flex');
+            });
+
+            // Show Dashboard
+            document.getElementById('mainHeader').style.display = 'flex';
+            const dashId = (role === 'customer') ? 'customerPage' : 'vendorPage';
+            const dash = document.getElementById(dashId);
+            dash.classList.add('dashboard-active');
+            
+            // Re-enable scrolling for dashboard
+            document.body.style.overflowY = 'auto';
+        }
+    </script>
+</body>
+</html>
